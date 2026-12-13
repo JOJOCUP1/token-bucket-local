@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  environment-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Environment starts broken (fail_to_pass must fail)
+        run: |
+          if pytest -m fail_to_pass -q; then
+            echo "::error::fail_to_pass tests passed on the shipped code — the task is not actually broken"
+            exit 1
+          fi
+          echo "Confirmed: environment starts in a failing state."
+
+      - name: Existing behaviour intact (pass_to_pass must pass)
+        run: pytest -m pass_to_pass -q
+
+      - name: Apply reference solution
+        run: git apply solution/golden_patch.diff
+
+      - name: Golden solution passes the full suite
+        run: pytest -q
+
+      - name: Reward is 1.0 after the fix
+        run: python evaluate.py
