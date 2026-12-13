@@ -1,0 +1,22 @@
+# Task specification for the token-bucket RL environment.
+id: ratelimiter__token-bucket-fractional-refill
+language: python
+python_version: "3.12"
+
+problem_statement: PROBLEM_STATEMENT.md
+reference_solution: solution/golden_patch.diff
+
+# SWE-bench-style evaluation contract.
+tests:
+  framework: pytest
+  fail_to_pass:
+    - tests/test_token_bucket.py::test_refills_at_configured_rate_under_frequent_polling
+    - tests/test_token_bucket.py::test_sub_token_time_is_not_discarded
+  pass_to_pass:
+    - tests/test_token_bucket.py::test_full_bucket_allows_immediate_burst
+    - tests/test_token_bucket.py::test_never_exceeds_capacity_when_idle
+    - tests/test_token_bucket.py::test_rejects_invalid_configuration
+
+reward:
+  type: sparse_binary
+  success: all fail_to_pass and pass_to_pass tests green

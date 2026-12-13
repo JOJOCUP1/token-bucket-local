@@ -1,0 +1,12 @@
+[project]
+name = "ratelimiter"
+version = "0.1.0"
+description = "Token-bucket rate limiter — reproducible RL environment for coding-agent evaluation"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+markers = [
+    "fail_to_pass: fails on the shipped (broken) code, passes once the defect is fixed",
+    "pass_to_pass: passes on both the broken and fixed code (regression guard)",
+]

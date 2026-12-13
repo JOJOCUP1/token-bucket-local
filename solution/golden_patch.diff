@@ -1,0 +1,23 @@
+diff --git a/src/ratelimiter/token_bucket.py b/src/ratelimiter/token_bucket.py
+index f5e30be..f89649a 100644
+--- a/src/ratelimiter/token_bucket.py
++++ b/src/ratelimiter/token_bucket.py
+@@ -48,10 +48,15 @@ class TokenBucket:
+         if elapsed <= 0:
+             return
+ 
+-        self._last_refill = now
+         added = int(elapsed * self._rate)
+-        if added > 0:
+-            self._tokens = min(self._capacity, self._tokens + added)
++        if added <= 0:
++            return
++
++        self._tokens = min(self._capacity, self._tokens + added)
++        if self._tokens >= self._capacity:
++            self._last_refill = now
++        else:
++            self._last_refill += added / self._rate
+ 
+     def allow(self, cost: int = 1) -> bool:
+         if cost <= 0:
